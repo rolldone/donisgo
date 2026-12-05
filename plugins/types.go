@@ -19,6 +19,12 @@ type MiddlewareDescriptor struct {
 // ServiceDeps groups shared service dependencies passed into plugins.
 type ServiceDeps struct {
 	// DB is the shared GORM handle.
+	//
+	// It may be nil: an application booted with app.Config.AllowNoDB and no
+	// database configured passes nil here. A plugin that uses DB must check
+	// for nil at the start of RegisterServices and degrade gracefully (skip
+	// its DB-backed routes/services, or return a clear error) instead of
+	// dereferencing it.
 	DB *gorm.DB
 	// Store is the shared storage backend.
 	Store storage.Store

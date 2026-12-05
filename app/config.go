@@ -17,6 +17,15 @@ type Config struct {
 	// DB is the database handle to use. Nil → db.Open(db.ConfigFromEnv()).
 	DB *gorm.DB
 
+	// AllowNoDB lets the application boot without any database at all
+	// (embedded/CLI use). Default false keeps the historic contract: when
+	// DB is nil and no DB_* environment is configured, New fails.
+	//
+	// When true and DB is nil, New completes with no database handle;
+	// plugins then receive plugins.ServiceDeps.DB == nil and must handle it.
+	// An injected DB always wins — the flag is ignored when DB is non-nil.
+	AllowNoDB bool
+
 	// Store is the storage backend. Nil → storage.NewStore(storage.LoadConfig()).
 	Store storage.Store
 
