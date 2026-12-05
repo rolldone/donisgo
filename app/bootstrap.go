@@ -163,9 +163,19 @@ func registryFor(cfg Config) *plugins.Registry {
 }
 
 // resolveDB returns cfg.DB, or opens one from the environment.
+//
+// An injected handle always wins. With AllowNoDB set and no injected handle,
+// the caller has explicitly opted out of a database: nil, nil is returned and
+// the app boots without one (ServiceDeps.DB reaches plugins as nil) without
+// consulting the DB_* environment. Without the flag the historic contract
+// holds — a missing DB configuration is an error.
 func resolveDB(cfg Config) (*gorm.DB, error) {
 	if cfg.DB != nil {
 		return cfg.DB, nil
+	}
+	if cfg.AllowNoDB {
+		log.Println("[INFO] Booting without database (AllowNoDB set)")
+		return nil, nil
 	}
 	dbCfg, err := db.ConfigFromEnv()
 	if err != nil {

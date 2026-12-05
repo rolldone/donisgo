@@ -16,6 +16,11 @@
 // middleware with MiddlewareDescriptor (ordered by Priority and grouped by
 // Target: "global", "admin" or "api"), and may expose their own CLI commands.
 //
+// ServiceDeps.DB may be nil. Applications can opt into booting without a
+// database (app.Config.AllowNoDB); plugins then receive a nil DB and MUST
+// handle it — check for nil at the start of RegisterServices and skip their
+// DB-backed services/routes (or return a clear error) instead of using it.
+//
 // Registry is instance-scoped: create one per application with NewRegistry so
 // registrations never leak between apps or tests. The package-level helpers
 // (RegisterPlugins, EnsurePluginLast, AttachMiddleware, ...) operate on a shared

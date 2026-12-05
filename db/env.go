@@ -23,6 +23,23 @@ func ConfigFromEnv() (Config, error) {
 	// a more explicit reload strategy instead.
 	_ = godotenv.Overload()
 
+	dbType := strings.ToLower(strings.TrimSpace(os.Getenv("DB_TYPE")))
+
+	// SQLite needs no host/port/user: the DSN is passed through as-is, so the
+	// caller controls in-memory (":memory:", "file::memory:?cache=shared") and
+	// file DSNs alike. DB_DSN wins; DATABASE_URL is the shared fallback name.
+	if dbType == "sqlite" {
+		dsn := strings.TrimSpace(os.Getenv("DB_DSN"))
+		if dsn == "" {
+			dsn = strings.TrimSpace(os.Getenv("DATABASE_URL"))
+		}
+		if dsn == "" {
+			return Config{}, fmt.Errorf("database configuration is not set (DB_DSN or DATABASE_URL)")
+		}
+		log.Printf("Env DB: driver=sqlite")
+		return Config{Driver: "sqlite", DSN: dsn}, nil
+	}
+
 	host := os.Getenv("DB_HOST")
 	port := os.Getenv("DB_PORT")
 	user := os.Getenv("DB_USER")
@@ -38,7 +55,7 @@ func ConfigFromEnv() (Config, error) {
 	}
 
 	cfg := Config{}
-	if dbType := strings.ToLower(os.Getenv("DB_TYPE")); dbType == "mysql" || dbType == "mariadb" {
+	if dbType == "mysql" || dbType == "mariadb" {
 		cfg.Driver = dbType
 		cfg.DSN = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true", user, pass, host, port, name)
 		if ssl != "disable" {
