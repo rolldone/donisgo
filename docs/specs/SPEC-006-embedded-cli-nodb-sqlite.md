@@ -119,7 +119,8 @@ pesan eksplisit.
 - [x] Boot default (tanpa flag) tidak berubah — test regresi hijau.
 - [x] README memuat tabel driver + contoh embedded/CLI (sqlite & no-DB);
       CHANGELOG entri `v0.3.0`.
-- [ ] Tag `v0.3.0` rilis — menunggu ACC owner (tidak ada tag tanpa ACC).
+- [x] Tag `v0.3.0` rilis — annotated tag dibuat setelah ACC owner (2026-12-05);
+      issue #18 ditutup dengan komentar rilis.
 
 ## 7. Keputusan Open Questions (disetujui pemilik 2026-12-05)
 
