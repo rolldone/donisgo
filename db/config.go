@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glebarez/sqlite"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -18,8 +19,12 @@ import (
 // Config describes an explicit database connection for Open. Callers that
 // prefer the legacy environment-driven behaviour can use ConfigFromEnv.
 type Config struct {
-	// Driver is one of "postgres", "postgresql", "mysql" or "mariadb".
-	// Empty defaults to "postgres".
+	// Driver is one of "postgres", "postgresql", "mysql", "mariadb" or
+	// "sqlite". Empty defaults to "postgres".
+	//
+	// "sqlite" uses the pure-Go, CGO-free dialector
+	// github.com/glebarez/sqlite and targets embedded/CLI/development use,
+	// not multi-user production traffic.
 	Driver string
 	// DSN is the driver-specific data source name. Required.
 	DSN string
@@ -55,6 +60,8 @@ func Open(cfg Config) (*gorm.DB, error) {
 		dialector = postgres.Open(dsn)
 	case "mysql", "mariadb":
 		dialector = mysql.Open(dsn)
+	case "sqlite":
+		dialector = sqlite.Open(dsn)
 	default:
 		return nil, fmt.Errorf("db: unsupported database type: %s", dbType)
 	}
