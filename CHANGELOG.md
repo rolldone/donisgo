@@ -5,6 +5,37 @@ Semua perubahan penting didokumentasikan di sini. Format mengikuti
 [SemVer](https://semver.org/). Karena donisgo masih di jalur `v0.x`, perubahan
 yang tidak kompatibel dapat muncul pada bump **minor**.
 
+## [0.3.0] — 2026-12-05
+
+Additif: dukungan embedded/CLI — dialector SQLite dan mode boot tanpa database
+(SPEC-006, issue #18). Tidak ada BREAKING; perilaku default `app.New` tidak
+berubah.
+
+### Added
+
+- **`db.Open` menerima driver `sqlite`** — dialector
+  [`github.com/glebarez/sqlite`](https://github.com/glebarez/sqlite) (pure Go,
+  berbasis `modernc.org/sqlite`, **CGO-free**), sejajar `postgres`/`mysql`.
+  In-memory (`:memory:`, `file::memory:?cache=shared`) dan file
+  (`file:app.db?_pragma=busy_timeout(5000)`) dipilih lewat DSN, tanpa field
+  khusus di `db.Config`. Target pemakaian: embedded/CLI/development — bukan
+  beban produksi multi-user.
+- **`db.ConfigFromEnv` menerima `DB_TYPE=sqlite`** dengan DSN passthrough dari
+  `DB_DSN` (fallback `DATABASE_URL`); host/port/user tidak diperlukan.
+- **`app.Config.AllowNoDB`** — opsi opt-in agar `app.New` bisa boot tanpa
+  database. Default `false` (kontrak lama: DB wajib). Saat aktif dan tidak ada
+  handle yang diinjeksi, `plugins.ServiceDeps.DB` bernilai `nil`; kontrak
+  plugin untuk menangani nil didokumentasikan di paket `plugins`. Handle yang
+  diinjeksi selalu menang.
+
+### Dependencies
+
+- `go.mod` bertambah `github.com/glebarez/sqlite` beserta turunannya
+  (`github.com/glebarez/go-sqlite`, `modernc.org/sqlite` dan dependensi
+  transitifnya). Konsekuensi ini **ditanggung semua consumer donisgo**,
+  termasuk yang tidak memakai SQLite — disetujui eksplisit pada SPEC-006 D2.
+  Ini perubahan dependensi yang terlihat, bukan BREAKING.
+
 ## [0.2.0] — 2026-11-25
 
 Entri ini menggabungkan de-globalisasi `auth` (SPEC-004 D3) dan pembersihan

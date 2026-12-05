@@ -14,7 +14,7 @@ every package listed below is importable API.
 ## Install & pin
 
 ```bash
-go get github.com/rolldone/donisgo@v0.2.0
+go get github.com/rolldone/donisgo@v0.3.0
 ```
 
 Always pin an explicit version in `go.mod`; see [Versioning & releases](#versioning--releases).
@@ -147,6 +147,19 @@ helpers are deprecated wrappers kept until v1.0.
 
 ## Database
 
+`db.Open` accepts three driver families:
+
+| Driver | `Config.Driver` | DSN | Use case |
+|---|---|---|---|
+| PostgreSQL | `postgres`, `postgresql` (default) | `postgres://…` or `host=… port=…` | production |
+| MySQL / MariaDB | `mysql`, `mariadb` | `user:pass@tcp(host:port)/name?parseTime=true` | production |
+| SQLite | `sqlite` | `:memory:`, `file::memory:?cache=shared`, `file:app.db?_pragma=busy_timeout(5000)` | **embedded / CLI / development** — not multi-user production |
+
+The SQLite dialector is [`glebarez/sqlite`](https://github.com/glebarez/sqlite)
+(pure Go, built on `modernc.org/sqlite`, **CGO-free**), so `CGO_ENABLED=0`
+cross-compiles for user devices. Both in-memory and file databases are selected
+through the DSN; there are no SQLite-specific `Config` fields.
+
 ```go
 gdb, err := db.Open(db.Config{Driver: "postgres", DSN: os.Getenv("DATABASE_URL")})
 if err != nil {
@@ -159,7 +172,39 @@ err = db.WithTransaction(ctx, gdb, func(tx *gorm.DB) error {
 ```
 
 Prefer injecting `*gorm.DB` into services over package globals. `db.ConfigFromEnv()`
-and `db.GetGormDB()` remain as deprecated environment bridges.
+and `db.GetGormDB()` remain as deprecated environment bridges; the env bridge
+also understands `DB_TYPE=sqlite` with the DSN passed through from `DB_DSN`
+(fallback `DATABASE_URL`).
+
+### Embedded / CLI (SQLite + no-DB)
+
+Open a local file and inject the handle — the official wiring — when the tool
+needs persistence:
+
+```go
+gdb, err := db.Open(db.Config{
+    Driver: "sqlite",
+    DSN:    "file:app.db?_pragma=busy_timeout(5000)",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+application, err := app.New(app.Config{DB: gdb, Plugins: []plugins.Plugin{myplugin.New()}})
+```
+
+When the tool needs no database at all, opt in with `AllowNoDB`. The default
+(`false`) is unchanged: without a database, `app.New` still fails. With the flag
+set, boot succeeds and plugins receive `plugins.ServiceDeps.DB == nil` — a
+plugin that uses the DB must check for nil in `RegisterServices`.
+
+```go
+application, err := app.New(app.Config{AllowNoDB: true})
+if err != nil {
+    log.Fatal(err)
+}
+```
+
 
 ## Ecosystem
 

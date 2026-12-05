@@ -111,15 +111,15 @@ pesan eksplisit.
 
 ## 6. Acceptance Criteria (SPEC ini)
 
-- [ ] `db.Open(Config{Driver: "sqlite", DSN: ...})` jalan untuk in-memory
+- [x] `db.Open(Config{Driver: "sqlite", DSN: ...})` jalan untuk in-memory
       dan file; `DB_TYPE=sqlite` via `ConfigFromEnv` jalan.
-- [ ] Build sukses dengan `CGO_ENABLED=0` (bukti CGO-free).
-- [ ] `app.New(app.Config{AllowNoDB: true})` boot tanpa DB;
+- [x] Build sukses dengan `CGO_ENABLED=0` (bukti CGO-free).
+- [x] `app.New(app.Config{AllowNoDB: true})` boot tanpa DB;
       `plugins.ServiceDeps.DB == nil` terverifikasi test.
-- [ ] Boot default (tanpa flag) tidak berubah — test regresi hijau.
-- [ ] README memuat tabel driver + contoh embedded/CLI (sqlite & no-DB);
+- [x] Boot default (tanpa flag) tidak berubah — test regresi hijau.
+- [x] README memuat tabel driver + contoh embedded/CLI (sqlite & no-DB);
       CHANGELOG entri `v0.3.0`.
-- [ ] Tag `v0.3.0` rilis.
+- [ ] Tag `v0.3.0` rilis — menunggu ACC owner (tidak ada tag tanpa ACC).
 
 ## 7. Keputusan Open Questions (disetujui pemilik 2026-12-05)
 
